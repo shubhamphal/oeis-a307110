@@ -1,0 +1,482 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\raggedbottom
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\title[Exact Minimax Matching Distance for Quarter-Pi Rotated Square Grids]{The Exact Minimax Euclidean Matching Distance Between\\a Square Grid and Its Quarter-Pi Rotation}
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\subjclass[2020]{Primary 52C05; Secondary 05C70, 11J71, 11D09}
+\keywords{Bounded-displacement bijection, wobbling bijection, rotated square lattice, minimax matching distance, Pell equation, Hall marriage theorem, Kronecker density, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+For the planar integer lattice $\mathbb{Z}^2$ and its counter-clockwise rotation $R_{\pi/4}(\mathbb{Z}^2)$ by angle $\pi/4$, the minimax Euclidean matching distance across all bijections $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ and any fixed planar translation $t \in \mathbb{R}^2$ is proved to equal $\sqrt{5}\sin(\pi/8) = \sqrt{10 - 5\sqrt{2}}/2 = 0.855706168631283\ldots$, the smaller positive root of $8 x^4 - 40 x^2 + 25 = 0$. The value is independent of $t$ and is attained for every $t \in \mathbb{R}^2$. At $t = 0$, the explicit strip bijection achieves strict pointwise bound $\cos(\pi/8) = \sqrt{2 + \sqrt{2}}/2$ with exact supremum $\cos(\pi/8)$ and closed-form inverse. Every pair violating $\sqrt{5}\sin(\pi/8)$ is separated in $L_\infty$ norm by at least $4$ in both grids, which is sharp, ensuring that simultaneous four-pair cyclic repairs on unit squares yield an explicit odd origin-fixing bijection with strict pointwise bound $\sqrt{5}\sin(\pi/8)$, exact supremum $\sqrt{5}\sin(\pi/8)$, disjoint four-cycle transition structure, and initial repairs at squared norm $40$. The asymptotic phase-space density of violating pairs evaluates in closed form to $(2 + \sqrt{2} - \sqrt{14 - 4\sqrt{2}})/4 - \frac{5}{2}(2 - \sqrt{2})(\arcsin((2 + \sqrt{2})/(2\sqrt{5})) - \pi/4) = 0.009558400134645\ldots$, corresponding to an affected fraction of $0.038233600538582\ldots$. Conversely, a family of nibbled Pell-diamond finite Hall obstructions paired with two-dimensional Kronecker density establishes the sharp lower bound for every injective map, every surjective map, and every translation $t \in \mathbb{R}^2$. By contrast, for the rational Pythagorean rotation by $\arcsin(4/5)$, the attained minimax distance is $\sqrt{5}/5$ at $t = (0, 0)$ and $\sqrt{2}/2$ at $t = (1/2, 1/2)$. All proofs are machine-verified in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Historical background and problem statement}
+
+A bounded-displacement bijection, or wobbling bijection, between two discrete point sets $\Gamma_1, \Gamma_2 \subset \mathbb{R}^d$ is a bijection $\Phi : \Gamma_1 \to \Gamma_2$ with $\sup_{x \in \Gamma_1} \|x - \Phi(x)\|_2 < \infty$. In the discrepancy theory of uniformly spread sets and solution of Tarski's circle-squaring problem, Mikl\'os Laczkovich characterized the existence of bounded-displacement bijections between discrete subsets of $\mathbb{R}^d$ and the lattice $\mathbb{Z}^d$ via uniform discrepancy bounds against lattice perimeter \cite{Laczkovich1990,Laczkovich1992}. For pairs of full-rank lattices of equal covolume in $\mathbb{R}^d$, explicit bounded-displacement bijections were constructed independently in quasicrystal geometry by Michel Duneau and Christophe Oguey \cite{DuneauOguey1991} and in lattice combinatorics by Hans-Georg Carstens, Walter A. Deuber, Wolfgang Thumser, and Elke Koppenrade \cite{Carstens1999}, who proved that any two planar lattices of unit covolume admit a bijection of bounded Euclidean displacement. Related rigidity and equivalence phenomena for separated nets and cut-and-project sets were developed by Dmitri Burago and Bruce Kleiner \cite{BuragoKleiner1998}, Curtis T. McMullen \cite{McMullen1998}, Alan Haynes, Michael Kelly, and Barak Weiss \cite{HaynesKellyWeiss2014}, and Dirk Frettl\"oh and Alexey Garber \cite{FrettlohGarber2018}.
+
+While existence of a bounded-displacement bijection between $\mathbb{Z}^2$ and a rotated copy $R_\alpha(\mathbb{Z}^2)$ is guaranteed for every angle $\alpha \in \mathbb{R}$ because both lattices have unit covolume, determining the exact minimax constant
+
+\begin{equation}
+M(\alpha, t) := \inf_{P : \mathbb{Z}^2 \xrightarrow{\sim} \mathbb{Z}^2} \sup_{g \in \mathbb{Z}^2} \|g - (R_\alpha(P(g)) + t)\|_2 \tag{1}
+\end{equation}
+
+is delicate even at the maximally symmetric irrational angle $\alpha = \pi/4$, where
+
+\begin{equation}
+R_{\pi/4}(k, m) := \left(\frac{k - m}{\sqrt{2}}, \frac{k + m}{\sqrt{2}}\right), \qquad (k, m) \in \mathbb{Z}^2. \tag{2}
+\end{equation}
+
+In January 2007, Wolfgang Thumser posed on the newsgroup \texttt{de.sci.mathematik} the problem of finding an explicit bounded-displacement bijection between $\mathbb{Z}^2$ and $R_{\pi/4}(\mathbb{Z}^2)$ with minimal possible worst-case distance \cite{Fricke2016,Pfoertner2019A307110}. On January 7 and 14, 2007, Klaus Nagel introduced an explicit parallel-strip decomposition in the symmetric coordinate frame rotated by $\pm\pi/8$,
+
+\begin{equation}
+G(i, j) := \bigl(i c_8 - j s_8,\, i s_8 + j c_8\bigr), \qquad H(k, m) := \bigl(k c_8 + m s_8,\, -k s_8 + m c_8\bigr), \tag{3}
+\end{equation}
+
+where $c_8 := \cos(\pi/8) = \sqrt{2 + \sqrt{2}}/2$ and $s_8 := \sin(\pi/8) = \sqrt{2 - \sqrt{2}}/2$, obtaining a global bijection $P_0 : \mathbb{Z}^2 \to \mathbb{Z}^2$ whose supremum Euclidean distance is
+
+\begin{equation}
+S_1 := \cos\left(\frac{\pi}{8}\right) = \frac{\sqrt{2 + \sqrt{2}}}{2} = 0.923879532511286\ldots, \tag{4}
+\end{equation}
+
+cataloged by R. J. Mathar in \texttt{A144981} \cite{Mathar2008} and recorded as sequence \texttt{A307110} by Hugo Pfoertner, following a proposal by Rainer Rosenthal, on March 28, 2019 \cite{Pfoertner2019A307110} (see also the alternative unit-square reassignment sequence \texttt{A367150} by Rainer Rosenthal and Hugo Pfoertner \cite{RosenthalPfoertner2023}). Rotating both grids in (3) by $-\pi/8$ maps $G(i, j)$ to $(i, j) \in \mathbb{Z}^2$ and maps $H(k, m)$ to $R_{-\pi/4}(k, m) = ((k + m)/\sqrt{2}, (m - k)/\sqrt{2}) = R_{\pi/4}(m, -k)$, so composing any bijection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ with the quarter-turn $(k, m) \mapsto (m, -k)$ identifies the symmetric frame $(G, H)$ isometrically with $(\mathbb{Z}^2, R_{\pi/4}(\mathbb{Z}^2))$.
+
+In an unpublished talk at a Berlin \texttt{de.sci.mathematik} meeting in July 2008, summarized by Jan Fricke in Section 1 of \cite{Fricke2016} and by Hugo Pfoertner in \texttt{A307110} \cite{Pfoertner2019A307110}, \texttt{A307731} (April 25, 2019) \cite{Pfoertner2019A307731}, and \texttt{A386241} (July 18, 2025) \cite{Pfoertner2025A386241}, Klaus Nagel proposed improving $P_0$ by local cyclic reassignments of four adjacent pairs whenever $\|G(g) - H(P_0(g))\|_2$ exceeds
+
+\begin{equation}
+S_2 := \sqrt{5}\sin\left(\frac{\pi}{8}\right) = \frac{\sqrt{10 - 5\sqrt{2}}}{2} = 0.855706168631283\ldots, \tag{5}
+\end{equation}
+
+whose quartic minimal polynomial $8 x^4 - 40 x^2 + 25 = 0$ was noted on \texttt{A386241} by Joerg Arndt on August 2, 2025 \cite{Pfoertner2025A386241}, and stated that $S_2$ is the exact minimax matching distance for all translations $t \in \mathbb{R}^2$. On August 17, 2025, Klaus Nagel contributed a two-page geometric note to \texttt{A386241} \cite{Nagel2025} computing the diagonal length $\sqrt{5}\sin(\pi/8)$ of the single limiting four-pair configuration (establishing $S_2$ as a lower bound for the specific repaired map \texttt{A307731}), while leaving open a published proof that all local four-pair repairs are well defined, non-overlapping, and uniformly bounded by $S_2$, as well as a proof of the universal lower bound showing that no bijection can achieve a smaller supremum displacement. Indeed, a standard un-nibbled Pell-diamond comparison yields only the strictly smaller lower bound $\cos^2(\pi/8) = (2 + \sqrt{2})/4 = 0.853553390593273\ldots < S_2$, falling short of $S_2$ by $0.002152778038010\ldots$.
+
+This paper provides the first published and machine-verified proof of the complete two-sided minimax theorem at $\alpha = \pi/4$ across all translations $t \in \mathbb{R}^2$, together with the full global structural and phase-space density analysis of the \texttt{A307110} strip bijection \cite{Pfoertner2019A307110} and the \texttt{A307731} four-pair repaired bijection \cite{Pfoertner2019A307731}, and a sharp rational-rotation comparison confirming the translation-sensitivity contrast highlighted in \cite{Fricke2016}.
+
+\subsection{Summary of main results}
+
+For any target grid embedding $F : \mathbb{Z}^2 \to \mathbb{R}^2$ and translation $t \in \mathbb{R}^2$, define the set of achievable uniform matching thresholds
+
+\begin{equation}
+\mathcal{T}(F, t) := \Bigl\{r \in \mathbb{R} : \exists P : \mathbb{Z}^2 \to \mathbb{Z}^2 \text{ bijective},\; \forall g \in \mathbb{Z}^2,\; \|g - (F(P(g)) + t)\|_2 \le r\Bigr\}. \tag{6}
+\end{equation}
+
+\par\medskip\noindent\textbf{Theorem 1.1} (Exact minimax matching distance and universal translation attainment; \leandecl{OeisA307110.\allowbreak isLeast\_\allowbreak matchingThresholds\_\allowbreak rotQuarterPiGrid} and \leandecl{OeisA307110.\allowbreak oeis\_\allowbreak a307110})\textbf{.}\ {\itshape For every planar translation $t \in \mathbb{R}^2$, the constant $S_2 = \sqrt{5}\sin(\pi/8)$ is the least element of $\mathcal{T}(R_{\pi/4}, t)$, and in particular $\inf \mathcal{T}(R_{\pi/4}, t) = \sqrt{5}\sin(\pi/8)$ is attained by a bijection $P_t : \mathbb{Z}^2 \to \mathbb{Z}^2$. Moreover:}
+
+\begin{enumerate}
+\item {\itshape At $t = 0$, the explicit odd origin-fixing bijection $P_{\mathrm{std}}(g) := (m, -k)$ with $(k, m) = P_{\mathrm{rep}}(g)$ satisfies the strict pointwise inequality $\|g - R_{\pi/4}(P_{\mathrm{std}}(g))\|_2 < \sqrt{5}\sin(\pi/8)$ for all $g \in \mathbb{Z}^2$ (\leandecl{OeisA307110.\allowbreak stdRepairedBijection\_\allowbreak strict\_\allowbreak upper\_\allowbreak bound}).}
+\item {\itshape For every $t \in \mathbb{R}^2$ and every $r < \sqrt{5}\sin(\pi/8)$, neither any injection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ (\leandecl{OeisA307110.\allowbreak universal\_\allowbreak lower\_\allowbreak bound\_\allowbreak injective}) nor any surjection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ (\leandecl{OeisA307110.\allowbreak universal\_\allowbreak lower\_\allowbreak bound\_\allowbreak surjective}) can satisfy $\|g - (R_{\pi/4}(P(g)) + t)\|_2 \le r$ for all $g \in \mathbb{Z}^2$.}
+\end{enumerate}
+\par\medskip\noindent\textbf{Theorem 1.2} (Global structure, sharp separation, and onset of the \texttt{A307110} and \texttt{A307731} bijections)\textbf{.}\ {\itshape Let $P_0$ denote \leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection} and $P_{\mathrm{rep}}$ denote \leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection}.}
+
+\begin{enumerate}
+\item {\itshape $P_0 : \mathbb{Z}^2 \to \mathbb{Z}^2$ is an odd origin-fixing bijection having explicit closed-form two-sided inverse \leandecl{OeisA307110.\allowbreak strip\allowbreak Inverse}, strict bound $\|G(g) - H(P_0(g))\|_2 < \cos(\pi/8)$ for all $g \in \mathbb{Z}^2$, and exact supremum $\sup_{g \in \mathbb{Z}^2} \|G(g) - H(P_0(g))\|_2 = \cos(\pi/8)$ (\leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection\_\allowbreak left\allowbreak Inverse\_\allowbreak and\_\allowbreak bijective} and \leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection\_\allowbreak strict\_\allowbreak upper\_\allowbreak and\_\allowbreak sharp}).}
+\item {\itshape Let $\mathcal{B} := \{g \in \mathbb{Z}^2 : \|G(g) - H(P_0(g))\|_2 \ge S_2\}$. For all distinct $g_1, g_2 \in \mathcal{B}$, both $\|g_1 - g_2\|_\infty \ge 4$ and $\|P_0(g_1) - P_0(g_2)\|_\infty \ge 4$. Both thresholds are sharp: $(-39, -30), (-35, -27) \in \mathcal{B}$ satisfy $\|g_1 - g_2\|_\infty = 4$, and $(-35, -39), (-31, -40) \in \mathcal{B}$ have images $(2, -52), (6, -51)$ with $\|P_0(g_1) - P_0(g_2)\|_\infty = 4$ (\leandecl{OeisA307110.\allowbreak violating\_\allowbreak pair\_\allowbreak linf\_\allowbreak separation}).}
+\item {\itshape All attached unit-square four-tuples $Q(g)$ ($g \in \mathcal{B}$) are pairwise disjoint in $\mathbb{Z}^2$ and their images $P_0(Q(g))$ are unit squares that are pairwise disjoint in $\mathbb{Z}^2$. Hence $P_{\mathrm{rep}}$ is a well-defined odd origin-fixing global bijection satisfying $(P_0^{-1} \circ P_{\mathrm{rep}})^4 = \mathrm{id}_{\mathbb{Z}^2}$ (\leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak bijective\_\allowbreak and\_\allowbreak symmetries}), strict pointwise bound $\|G(g) - H(P_{\mathrm{rep}}(g))\|_2 < S_2$ for every $g \in \mathbb{Z}^2$ (\leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak strict\_\allowbreak upper\_\allowbreak bound}), and sharp supremum $\sup_{g \in \mathbb{Z}^2} \|G(g) - H(P_{\mathrm{rep}}(g))\|_2 = S_2$ (\leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak sharp\_\allowbreak supremum}).}
+\item {\itshape For every $g = (i, j) \in \mathbb{Z}^2$ with $i^2 + j^2 < 40$, one has $\|G(g) - H(P_0(g))\|_2 < S_2$ and $P_{\mathrm{rep}}(g) = P_0(g)$. The first violations occur precisely at $i^2 + j^2 = 40$ for $g = (-6, 2)$ and $g = (6, -2)$, where $P_0(\mp 6, \pm 2) = (\mp 6, \mp 2)$ gives distance $0.896683058\ldots > S_2$ and $P_{\mathrm{rep}}(\mp 6, \pm 2) = (\mp 6, \mp 3)$ reduces the distance to $0.383648612\ldots < S_2$ (\leandecl{OeisA307110.\allowbreak first\_\allowbreak violation\_\allowbreak at\_\allowbreak norm\_\allowbreak sq\_\allowbreak forty}).}
+\end{enumerate}
+Note that statement 4 slightly refines the informal remark in \texttt{A307110} \cite{Pfoertner2019A307110} placing the first excess ``beyond $i^2 + j^2 = 40$'': the threshold $i^2 + j^2 = 40$ itself already contains the antipodal violating pair $(-6, 2)$ and $(6, -2)$ (spiral indices $n = 124$ and $n = 128$ in the \texttt{A307110} and \texttt{A307731} tables \cite{Pfoertner2019A307110,Pfoertner2019A307731}), whereas every lattice point with $i^2 + j^2 \le 39$ lies strictly below $S_2$ and is untouched by every repair square.
+
+\par\medskip\noindent\textbf{Theorem 1.3} (Exact violating-pair phase-space density; \leandecl{OeisA307110.\allowbreak integral\_\allowbreak bad\allowbreak Phase\allowbreak Slice\_\allowbreak eq\_\allowbreak bad\allowbreak Pair\allowbreak Density} and \leandecl{OeisA307110.\allowbreak bad\allowbreak Pair\allowbreak Density\_\allowbreak bounds})\textbf{.}\ {\itshape In the unit-square strip-phase domain $(-1/2, 1/2)^2$, the Lebesgue integral of the violating phase fibers equals}
+
+\begin{equation}
+\mu(\mathcal{B}) = \frac{2 + \sqrt{2} - \sqrt{14 - 4\sqrt{2}}}{4} - \frac{5(2 - \sqrt{2})}{2}\left(\arcsin\frac{2 + \sqrt{2}}{2\sqrt{5}} - \frac{\pi}{4}\right) = 0.009558400134645\ldots, \tag{7}
+\end{equation}
+
+{\itshape satisfying $0.009558 < \mu(\mathcal{B}) < 0.009559$, and the asymptotic fraction of lattice points modified by the four-pair local repair is $4\mu(\mathcal{B}) = 0.038233600538582\ldots \in (0.038233, 0.038236)$.}
+
+Theorem 1.3 gives the exact theoretical value behind Hugo Pfoertner's empirical violation rate $0.956\%$ in \texttt{A307731} \cite{Pfoertner2019A307731} and the observed modification count $398 / 10001 \approx 3.980\%$ between \texttt{A307110} and \texttt{A307731} across indices $0 \le n \le 10000$ \cite{Pfoertner2019A307110,Pfoertner2019A307731}.
+
+\par\medskip\noindent\textbf{Theorem 1.4} (Finite nibbled Pell-diamond obstruction; see \leandecl{OeisA307110.\allowbreak nibbled\_\allowbreak pell\_\allowbreak diamond\_\allowbreak finite\_\allowbreak lower\_\allowbreak bound})\textbf{.}\ {\itshape Let $(p_k, q_k)_{k \ge 0}$ be the even-index positive Pell solutions defined by $(p_0, q_0) = (3, 2)$ and $(p_{k+1}, q_{k+1}) = (3 p_k + 4 q_k, 2 p_k + 3 q_k)$, satisfying $p_k^2 - 2 q_k^2 = 1$ and $p_k \ge 3^{k+1}$. For every $k \ge 0$, there exist finite sets $A_k', B_k' \subset \mathbb{Z}^2$ with $|A_k'| = |B_k'| + 1$ and $|B_k'| \le q_k^2$ such that at translation $t_* = (0, 1/\sqrt{2}) = R_{\pi/4}(1/2, 1/2)$,}
+
+\begin{equation}
+\|g - (R_{\pi/4}(h) + t_*)\|_2^2 > S_2^2 - \frac{1}{2 p_k} \qquad \text{for all } g \in A_k' \text{ and all } h \in \mathbb{Z}^2 \setminus B_k'. \tag{8}
+\end{equation}
+
+{\itshape By the pigeonhole principle (the deficiency-$1$ case of Philip Hall's marriage theorem \cite{Hall1935}), every injection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ admits $g \in A_k'$ with $P(g) \notin B_k'$ and hence $\|g - (R_{\pi/4}(P(g)) + t_*)\|_2 > \sqrt{S_2^2 - 1/(2 p_k)}$.}
+
+\par\medskip\noindent\textbf{Theorem 1.5} (Rational Pythagorean translation-sensitivity dichotomy; \leandecl{OeisA307110.\allowbreak pythagorean\allowbreak Grid\_\allowbreak translation\_\allowbreak sensitivity})\textbf{.}\ {\itshape For the rational rotation $R_{3/5, 4/5}(k, m) := ((3k - 4m)/5, (4k + 3m)/5)$ by angle $\arcsin(4/5)$, the threshold sets attain $\min \mathcal{T}(R_{3/5, 4/5}, (0, 0)) = \sqrt{5}/5 = 0.447213595\ldots$ at the origin and $\min \mathcal{T}(R_{3/5, 4/5}, (1/2, 1/2)) = \sqrt{2}/2 = 0.707106781\ldots$ at the half-integer shift, giving $\inf \mathcal{T}(R_{3/5, 4/5}, (0, 0)) < \inf \mathcal{T}(R_{3/5, 4/5}, (1/2, 1/2))$.}
+
+\section{The Strip Bijection and Two-Variable Phase Reduction}
+
+\subsection{Algebraic constants and strict half-integer avoidance}
+
+Let $t_8 := \tan(\pi/8) = \sqrt{2} - 1$, so that $s_8 = t_8 c_8$, $c_8 = (\sqrt{2} + 1) s_8$, $c_8^2 = (2 + \sqrt{2})/4$, $s_8^2 = (2 - \sqrt{2})/4$, and $c_8 s_8 = \sqrt{2}/4$. Direct computation yields $S_1^2 = (2 + \sqrt{2})/4$, $S_2^2 = 5 s_8^2 = (10 - 5\sqrt{2})/4 = 0.732233047033631\ldots$, the quartic relations $8 S_1^4 - 8 S_1^2 + 1 = 0$ and $8 S_2^4 - 40 S_2^2 + 25 = 0$, and the strict chain $S_1^2 < S_2 < S_1$ (\leandecl{OeisA307110.\allowbreak stripBound\_\allowbreak and\_\allowbreak minimaxBound\_\allowbreak algebraic}).
+
+Define nearest-integer rounding by $\mathrm{nint}(x) := \lfloor x + 1/2 \rfloor$, characterized by $\mathrm{nint}(x) = n$ if and only if $-1/2 \le x - n < 1/2$. For $g = (i, j) \in \mathbb{Z}^2$, the strip bijection \leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection} sets
+
+\begin{equation}
+r(g) := \mathrm{nint}\bigl(i(\sqrt{2} - 1) + j\bigr), \quad k(g) := \mathrm{nint}\left(i - \frac{r(g)}{\sqrt{2}}\right), \quad m(g) := \mathrm{nint}\bigl(r(g) + k(g)(\sqrt{2} - 1)\bigr), \tag{9}
+\end{equation}
+
+and puts $P_0(g) := (k(g), m(g))$. Geometrically, the second coordinate of $G(i, j)$ satisfies $G(i, j)_2 / c_8 = i(\sqrt{2} - 1) + j$, so $r(g) \in \mathbb{Z}$ assigns $G(i, j)$ to the unique horizontal strip of height $c_8$ centered at $y = r c_8$. Within strip $r$, the horizontal coordinates of $G(i, j)$ and $H(k, m)$ divide by $c_8 / s_8$ to produce a rank-$1$ order-preserving correspondence indexed by $i - r/\sqrt{2}$ on the $G$-side and $k + r/\sqrt{2}$ on the $H$-side.
+
+A crucial arithmetic simplification comes from the irrationality of $\sqrt{2}$: for all integers $u, v \in \mathbb{Z}$, neither $u + v\sqrt{2}$ nor $u + v/\sqrt{2}$ can equal $1/2$, since squaring $2v\sqrt{2} = 1 - 2u$ or $v\sqrt{2} = 1 - 2u$ contradicts infinite descent on $p^2 = 2 q^2$. Hence all three rounding residuals in (9) lie strictly in the open interval $(-1/2, 1/2)$, never hitting the boundary $-1/2$. Two consequences follow immediately (\leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection\_\allowbreak leftInverse\_\allowbreak and\_\allowbreak bijective}):
+
+\begin{enumerate}
+\item Defining $P_0^{-1}(k, m) := (i', j')$ by $r' := \mathrm{nint}(-k(\sqrt{2} - 1) + m)$, $i' := \mathrm{nint}(k + r'/\sqrt{2})$, and $j' := \mathrm{nint}(r' - i'(\sqrt{2} - 1))$ (\leandecl{OeisA307110.\allowbreak strip\allowbreak Inverse}), the three strict inequalities $|r + k(\sqrt{2} - 1) - m| < 1/2$, $|i - r/\sqrt{2} - k| < 1/2$, and $|i(\sqrt{2} - 1) + j - r| < 1/2$ invert sequentially to give $r' = r$, $i' = i$, and $j' = j$, and symmetrically $P_0(P_0^{-1}(k, m)) = (k, m)$.
+\item Because $\mathrm{nint}(-x) = -\mathrm{nint}(x)$ whenever $x - \mathrm{nint}(x) > -1/2$, $P_0$ is strictly odd: $P_0(-g) = -P_0(g)$ for every $g \in \mathbb{Z}^2$, with $P_0(0, 0) = (0, 0)$.
+\end{enumerate}
+
+\subsection{Exact local phase formulas and the sharp bound $\cos(\pi/8)$}
+
+For $g = (i, j) \in \mathbb{Z}^2$, introduce the two primary phases
+
+\begin{equation}
+a(g) := i(\sqrt{2} - 1) + j - r(g) \in \left(-\tfrac{1}{2}, \tfrac{1}{2}\right), \qquad b(g) := i - \frac{r(g)}{\sqrt{2}} - k(g) \in \left(-\tfrac{1}{2}, \tfrac{1}{2}\right). \tag{10}
+\end{equation}
+
+Eliminating $i\sqrt{2}$ and $r\sqrt{2}$ yields the exact decomposition
+
+\begin{equation}
+r(g) + k(g)(\sqrt{2} - 1) = \bigl(r(g) + i - j - k(g)\bigr) + \bigl(a(g) - b(g)\sqrt{2}\bigr). \tag{11}
+\end{equation}
+
+Putting $h_{\mathrm{base}}(g) := r(g) + i - j - k(g) \in \mathbb{Z}$ and $m_0(g) := \mathrm{nint}(a(g) - b(g)\sqrt{2}) \in \{-1, 0, 1\}$ yields $m(g) = h_{\mathrm{base}}(g) + m_0(g)$, while the third residual $\gamma(g) := b(g)\sqrt{2} - a(g) + m_0(g)$ also lies strictly in $(-1/2, 1/2)$. More generally, for any integer offsets $(\delta i, \delta j)$ and $(\kappa, \mu)$, the relative displacement vector satisfies
+
+\begin{equation}
+\begin{aligned}
+&G(i + \delta i, j + \delta j) - H\bigl(k(g) + \kappa,\, h_{\mathrm{base}}(g) + \mu\bigr) \\
+&\quad = \Bigl(s_8\bigl(b\sqrt{2} + (\delta i - \kappa)(\sqrt{2} + 1) - (\delta j + \mu)\bigr),\;
+c_8\bigl(2a - b\sqrt{2} + (\delta i + \kappa)(\sqrt{2} - 1) + (\delta j - \mu)\bigr)\Bigr).
+\end{aligned} \tag{12}
+\end{equation}
+
+Setting $\delta i = \delta j = \kappa = 0$ and $\mu = m_0(g)$ gives the exact strip displacement vector
+
+\begin{equation}
+G(g) - H(P_0(g)) = \Bigl(s_8\bigl(b(g)\sqrt{2} - m_0(g)\bigr),\; c_8\bigl(2 a(g) - b(g)\sqrt{2} - m_0(g)\bigr)\Bigr) \tag{13}
+\end{equation}
+
+and the two-variable squared-distance functional (\leandecl{OeisA307110.\allowbreak phaseDistSq})
+
+\begin{equation}
+\|G(g) - H(P_0(g))\|_2^2 = \left(1 - \frac{\sqrt{2}}{2}\right)\left(b - \frac{m_0}{\sqrt{2}}\right)^2 + \frac{2 + \sqrt{2}}{4}\bigl(2a - b\sqrt{2} - m_0\bigr)^2. \tag{14}
+\end{equation}
+
+Multiplying (14) by $2(2 - \sqrt{2}) > 0$ transforms $\|G(g) - H(P_0(g))\|_2^2 < c_8^2$ into $(3 - 2\sqrt{2})(b\sqrt{2} - m_0)^2 + (a - \gamma)^2 < 1$. On $m_0 = 0$, $|a - \gamma| < 1 - |b|\sqrt{2}$ (with weak inequality only when $b > 0$ and $\gamma = 1/2$, in which case the strict quadratic term $(8 - 4\sqrt{2})|b|^2 - 2\sqrt{2}|b| < 0$ applies), while on $m_0 = \pm 1$, $(3 - 2\sqrt{2})(|b|\sqrt{2} + 1)^2 < (3 - 2\sqrt{2})(\sqrt{2}/2 + 1)^2 = 1/2$ and $|a - \gamma| \le |b|\sqrt{2} < \sqrt{2}/2$ give $(a - \gamma)^2 < 1/2$. Finally, along lattice points $g = (m, m + k)$ with $m\sqrt{2} + k \in (-1/2, -1/2 + \delta)$ produced by Dirichlet pigeonhole approximation for $\sqrt{2}$, one has $r(g) = 0$, $b(g) = 0$, $m_0(g) = 0$, and $a(g) \to -1/2^+$, so $\|G(g) - H(P_0(g))\|_2 \to c_8^-$ (\leandecl{OeisA307110.\allowbreak strip\allowbreak Bijection\_\allowbreak strict\_\allowbreak upper\_\allowbreak and\_\allowbreak sharp}).
+
+\section{Six-Cap Local Repair and Closed-Form Violating Density}
+
+\subsection{Six-cap decomposition and sharp $L_\infty \ge 4$ separation}
+
+Scaling (14) by $2(2 - \sqrt{2})$ converts the violation condition $\|G(g) - H(P_0(g))\|_2 \ge S_2$ into
+
+\begin{equation}
+(3 - 2\sqrt{2})\bigl(b\sqrt{2} - m_0\bigr)^2 + (a - \gamma)^2 \ge 15 - 10\sqrt{2} = 0.857864376269049\ldots. \tag{15}
+\end{equation}
+
+On $(-1/2, 1/2)^2$, inequality (15) partitions the violating locus into six pairwise disjoint phase caps organized in three antipodal pairs $(m_0, a, b) \leftrightarrow (-m_0, -a, -b)$:
+
+\begin{itemize}
+\item $C_1$: $m_0 = 0$, $a \in (-1/2, -21/50)$, $b \in (-3/50, 3/50)$, with apex $(a, b) = (-1/2, 0)$ and unit square $Q = \bigl(g, g + (-1, 0), g + (-1, 1), g + (0, 1)\bigr)$;
+\item $C_2$: $m_0 = 0$, $a \in (21/50, 1/2)$, $b \in (-3/50, 3/50)$, antipodal to $C_1$, with $Q = \bigl(g, g + (1, 0), g + (1, -1), g + (0, -1)\bigr)$;
+\item $C_3$: $m_0 = -1$, $a \in (-1/2, -11/25)$, $b \in (11/25, 1/2)$, with apex $(-1/2, 1/2)$ and $Q = \bigl(g, g + (1, 0), g + (1, 1), g + (0, 1)\bigr)$;
+\item $C_4$: $m_0 = 1$, $a \in (11/25, 1/2)$, $b \in (-1/2, -11/25)$, antipodal to $C_3$, with $Q = \bigl(g, g + (-1, 0), g + (-1, -1), g + (0, -1)\bigr)$;
+\item $C_5$: $m_0 = -1$, $a \in (13/100, 21/100)$, $b \in (11/25, 1/2)$, with apex $((\sqrt{2} - 1)/2, 1/2)$ and $Q = \bigl(g, g + (0, 1), g + (-1, 1), g + (-1, 0)\bigr)$;
+\item $C_6$: $m_0 = 1$, $a \in (-21/100, -13/100)$, $b \in (-1/2, -11/25)$, antipodal to $C_5$, with $Q = \bigl(g, g + (0, -1), g + (1, -1), g + (1, 0)\bigr)$.
+\end{itemize}
+To prove universal $L_\infty \ge 4$ separation in both grids simultaneously, normalize the displacement vector by $(x(g), y(g)) := (G(g) - H(P_0(g))) / c_8$. Every $g \in \mathcal{B}$ obeys either the polar-cap bounds $|x| < 0.031$, $0.926 < |y| < 1 - (1 + \sqrt{2})|x|$ (caps $C_1, C_2$) or the diagonal-cap bounds $1/\sqrt{2} - 0.031 < |x| < 1/\sqrt{2}$, $0.598 < |y| < (1 + \sqrt{2})|x| - 1$ (caps $C_3, C_4, C_5, C_6$). For two distinct violating points $g_1, g_2 \in \mathcal{B}$ with differences $(\delta i, \delta j) = g_2 - g_1$ and $(\delta k, \delta m) = P_0(g_2) - P_0(g_1)$, setting $p = \delta i - \delta k$, $q = \delta j + \delta m$, $u = \delta i + \delta k$, and $v = \delta j - \delta m$ gives
+
+\begin{equation}
+x(g_2) - x(g_1) = (p + q) - q\sqrt{2}, \qquad y(g_2) - y(g_1) = (v - u) + u\sqrt{2}, \tag{16}
+\end{equation}
+
+with $p \equiv u \pmod{2}$ and $q \equiv v \pmod{2}$. If $\min(\|\delta g\|_\infty, \|\delta h\|_\infty) \le 3$, the bound $\|G(\delta g) - H(\delta h)\|_2 < 2$ implies $\max(\|\delta g\|_\infty, \|\delta h\|_\infty) \le 6$ and therefore $|p|, |q|, |u|, |v| \le 9$. Among all pairs $(p, q) \in [-9, 9]^2$, the horizontal cap constraint leaves only the seven candidates $(0, 0)$, $\pm(1, 4)$, $\pm(4, 8)$, and $\pm(3, 9)$. Each is eliminated by the parity-restricted vertical cap inequalities; the critical near-collision $(p, q) = \pm(1, 4)$ with $(u, v) \in \{\pm(1, -2)\}$ (corresponding to $(\delta g, \delta h) = \pm((-1, -1), (0, -3))$ and $\pm((0, -3), (1, -1))$) yields $|x_2 - x_1| = 4\sqrt{2} - 5$ and $|y_2 - y_1| = 3 - \sqrt{2}$, which fails the strict linear inequality
+
+\begin{equation}
+|y_2 - y_1| \le |y_1| + |y_2| < \bigl(1 - (1 + \sqrt{2})|x_1|\bigr) + \bigl((1 + \sqrt{2})|x_2| - 1\bigr) \le (1 + \sqrt{2})|x_2 - x_1| \tag{17}
+\end{equation}
+
+with zero slack because $(1 + \sqrt{2})(4\sqrt{2} - 5) = 3 - \sqrt{2}$ identically (\leandecl{OeisA307110.\allowbreak violating\_\allowbreak pair\_\allowbreak linf\_\allowbreak separation}).
+
+\subsection{Uniform repair validity, four-cycle law, and onset at $i^2 + j^2 = 40$}
+
+With the vertex orderings above, all six cases unify under the single cyclic reassignment $P_{\mathrm{rep}}(q_r) := P_0(q_{r+1 \bmod 4})$ for $Q(g) = (q_0, q_1, q_2, q_3)$, and negation reduces $C_2, C_4, C_6$ to $C_1, C_3, C_5$. On each of $C_1, C_3, C_5$, all three rounding arguments for $q_0, q_1, q_2, q_3$ stay strictly inside $(-1/2, 1/2)$ with no strip-boundary discontinuity, so $P_0(Q(g))$ is a unit square in $\mathbb{Z}^2$ centered within $L_\infty$ distance $1$ of $P_0(g)$. Moreover, evaluating (12) on the four shifted pairs $(q_r, P_0(q_{r+1 \bmod 4}))$ shows that two of the four scaled squared distances lie strictly below $0.32 < 15 - 10\sqrt{2}$ (approaching $3 - 2\sqrt{2}$, corresponding to Euclidean distance $s_8 = \sin(\pi/8) = 0.382683432\ldots$, at the cap apex), while the other two approach $(3 - 2\sqrt{2}) + (2 - 2\sqrt{2})^2 = 15 - 10\sqrt{2}$ (or $(3 - 2\sqrt{2})(\sqrt{2}/2)^2 + (3\sqrt{2}/2 - 3)^2 = 15 - 10\sqrt{2}$ and $(3 - 2\sqrt{2})(3\sqrt{2}/2)^2 + (\sqrt{2}/2 - 1)^2 = 15 - 10\sqrt{2}$ on $C_3, C_5$) strictly from below because the cap apices lie on the excluded half-integer boundary. This matches Klaus Nagel's limiting rectangle \cite{Nagel2025} and proves $\|G(q_r) - H(P_{\mathrm{rep}}(q_r))\|_2 < S_2$ strictly across every repaired quadruple, while sending $(a(g), b(g)) \to (-1/2^+, 0)$ drives $\|G(q_1) - H(P_{\mathrm{rep}}(q_1))\|_2 \to S_2^-$ (\leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak strict\_\allowbreak upper\_\allowbreak bound}, \leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak sharp\_\allowbreak supremum}).
+
+Because any two distinct $g_1, g_2 \in \mathcal{B}$ satisfy $\|g_1 - g_2\|_\infty \ge 4$ whereas $\|q_r - g_1\|_\infty \le 1$, membership $g = q_r$ determines $(g_0, Q(g_0), r)$ uniquely. The transition map $\sigma := P_0^{-1} \circ P_{\mathrm{rep}}$ therefore acts as $q_r \mapsto q_{r+1 \bmod 4}$ on each quadruple $Q(g_0)$ and fixes all remaining lattice points, giving $\sigma^4 = \mathrm{id}_{\mathbb{Z}^2}$ and hence bijectivity of both $\sigma$ and $P_{\mathrm{rep}} = P_0 \circ \sigma$ (\leandecl{OeisA307110.\allowbreak repaired\allowbreak Bijection\_\allowbreak bijective\_\allowbreak and\_\allowbreak symmetries}). Table~\ref{tab:first-ten} lists the ten smallest violating lattice points of $P_0$ ranked by $i^2 + j^2$, confirming that all violations begin at $i^2 + j^2 = 40$ (\leandecl{OeisA307110.\allowbreak first\_\allowbreak violation\_\allowbreak at\_\allowbreak norm\_\allowbreak sq\_\allowbreak forty}).
+
+\begin{table}[htbp]
+\centering
+\caption{First ten violating lattice points $g \in \mathcal{B}$ of \texttt{strip\allowbreak Bijection} $P_0$, with strip index $r(g)$, phase cap, original and repaired images, Euclidean distances $d_0 = \|G(g) - H(P_0(g))\|_2$ and $d_{\mathrm{rep}} = \|G(g) - H(P_{\mathrm{rep}}(g))\|_2$, and maximum repaired distance across the four-tuple $Q(g)$.}
+\label{tab:first-ten}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}rcrcccccc@{}}
+\toprule
+$\|g\|_2^2$ & $g$ & $r(g)$ & Cap & $P_0(g)$ & $d_0$ & $P_{\mathrm{rep}}(g)$ & $d_{\mathrm{rep}}$ & $\max_{Q(g)} d_{\mathrm{rep}}$ \\
+\midrule
+40 & $(-6, 2)$ & $0$ & $C_1$ & $(-6, -2)$ & $0.896683$ & $(-6, -3)$ & $0.383649$ & $0.831470$ \\
+40 & $(6, -2)$ & $0$ & $C_2$ & $(6, 2)$ & $0.896683$ & $(6, 3)$ & $0.383649$ & $0.831470$ \\
+85 & $(-6, 7)$ & $5$ & $C_3$ & $(-10, 1)$ & $0.859083$ & $(-9, 1)$ & $0.350428$ & $0.816673$ \\
+85 & $(6, -7)$ & $-5$ & $C_4$ & $(10, -1)$ & $0.859083$ & $(9, -1)$ & $0.350428$ & $0.816673$ \\
+101 & $(-10, -1)$ & $-5$ & $C_6$ & $(-6, -7)$ & $0.859083$ & $(-6, -8)$ & $0.426232$ & $0.816673$ \\
+101 & $(10, 1)$ & $5$ & $C_5$ & $(6, 7)$ & $0.859083$ & $(6, 8)$ & $0.426232$ & $0.816673$ \\
+125 & $(-2, -11)$ & $-12$ & $C_5$ & $(6, -10)$ & $0.885835$ & $(6, -9)$ & $0.411681$ & $0.834502$ \\
+125 & $(2, 11)$ & $12$ & $C_6$ & $(-6, 10)$ & $0.885835$ & $(-6, 9)$ & $0.411681$ & $0.834502$ \\
+136 & $(-6, -10)$ & $-12$ & $C_3$ & $(2, -11)$ & $0.885835$ & $(3, -11)$ & $0.357562$ & $0.834502$ \\
+136 & $(6, 10)$ & $12$ & $C_4$ & $(-2, 11)$ & $0.885835$ & $(-3, 11)$ & $0.357562$ & $0.834502$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Closed-form integration of the violating phase locus}
+
+Set $s := \sqrt{1 - \sqrt{2}/2} = \sqrt{2}\, s_8$, so that $2 c_8 s = 1$. On each regime $m_0 \in \{-1, 0, 1\}$, the affine change of variables $(a, b) \mapsto (X, Y) := \bigl(s(b - m_0/\sqrt{2}),\, c_8(2a - b\sqrt{2} - m_0)\bigr)$ has unit Jacobian determinant $2 c_8 s = 1$ and maps the squared distance (14) to $X^2 + Y^2$. The boundary lines of the polygons $m_0 = 0$ and $m_0 = \pm 1$ intersect the circle $X^2 + Y^2 = S_2^2$ at the two positive roots of $x^2 + (c_8 - (1 + \sqrt{2}) x)^2 = S_2^2$, namely
+
+\begin{equation}
+t_1 := \frac{1 + \sqrt{2} - \sqrt{19 - 10\sqrt{2}}}{8 c_8} \approx 0.028434066, \qquad t_2 := \frac{1 + \sqrt{2} + \sqrt{19 - 10\sqrt{2}}}{8 c_8} \approx 0.624847416, \tag{18}
+\end{equation}
+
+which satisfy $0 < t_1 < t_2 < X_0 < S_2$ and $t_1 + t_2 = X_0$, where $X_0 := c_8 / \sqrt{2} \approx 0.653281482$. Computing the exact one-dimensional Lebesgue measure \leandecl{OeisA307110.\allowbreak badPhaseSlice} of each vertical fiber $\{a \in (-1/2, 1/2) : \mathrm{phaseDistSq}(a, b) \ge S_2^2\}$ splits $(-1/2, 1/2)$ into the central support $|b| < t_1 / s$ (caps $C_1, C_2$, each of measure $0.001933966178806\ldots$), two zero plateaus $t_1 / s \le |b| \le 1/2 - t_1 / s$, and two outer supports $1/2 - t_1 / s < |b| < 1/2$ (caps $C_3, C_4, C_5, C_6$, each of measure $0.001422616944258\ldots$). Integrating by the fundamental theorem of calculus with primitive $\frac{1}{2}(x\sqrt{S_2^2 - x^2} + S_2^2 \arcsin(x / S_2))$ yields
+
+\begin{equation}
+\begin{aligned}
+\mu(\mathcal{B}) &= 2 c_8(t_1 + t_2) + 2\bigl((1 + \sqrt{2}) X_0^2 - 2 c_8 X_0\bigr) - 2 X_0\sqrt{S_2^2 - X_0^2} \\
+&\quad - 2 S_2^2\left(\arcsin\frac{X_0}{S_2} - \arcsin\frac{t_2}{S_2} + \arcsin\frac{t_1}{S_2}\right).
+\end{aligned} \tag{19}
+\end{equation}
+
+In (19), the quadratic contributions in $t_1^2$ and $t_2^2$ cancel identically against $t_1\sqrt{S_2^2 - t_1^2} = t_1(c_8 - (1 + \sqrt{2}) t_1)$ and $t_2\sqrt{S_2^2 - t_2^2} = t_2((1 + \sqrt{2}) t_2 - c_8)$, while the sine addition formula collapses $\arcsin(t_2 / S_2) - \arcsin(t_1 / S_2)$ using $c_8(t_1 + t_2) = (1 + \sqrt{2})/4$ and $t_1 t_2 = (5\sqrt{2} - 7)/4$:
+
+\begin{equation}
+\sin\left(\arcsin\frac{t_2}{S_2} - \arcsin\frac{t_1}{S_2}\right) = \frac{c_8(t_1 + t_2) - 2(1 + \sqrt{2}) t_1 t_2}{S_2^2} = \frac{5(\sqrt{2} - 1)/4}{5(2 - \sqrt{2})/4} = \frac{\sqrt{2}}{2}, \tag{20}
+\end{equation}
+
+yielding $\arcsin(t_2 / S_2) - \arcsin(t_1 / S_2) = \pi/4$. Substituting the values $X_0 / S_2 = (2 + \sqrt{2})/(2\sqrt{5})$ and $2 X_0\sqrt{S_2^2 - X_0^2} = \sqrt{14 - 4\sqrt{2}}/4$ produces (7) (\leandecl{OeisA307110.\allowbreak integral\_\allowbreak bad\allowbreak Phase\allowbreak Slice\_\allowbreak eq\_\allowbreak bad\allowbreak Pair\allowbreak Density}). Writing $\arcsin((2 + \sqrt{2})/(2\sqrt{5})) - \pi/4 = \arcsin w$ for $w = (2 + \sqrt{2} - \sqrt{14 - 4\sqrt{2}})/(2\sqrt{10}) \approx 0.0831305$ and integrating the inequality $1 + t^2/2 \le (1 - t^2)^{-1/2} \le 1 + t^2/2 + 5 t^4/12$ on $[0, w]$ yields the six-digit enclosure in Theorem 1.3 (\leandecl{OeisA307110.\allowbreak bad\allowbreak Pair\allowbreak Density\_\allowbreak bounds}).
+
+\section{Nibbled Pell Diamonds, Universal Attainment, and Rational Dichotomy}
+
+\subsection{The nibbled Pell-diamond lower bound}
+
+Let $(p_k, q_k)$ be the $k$-th even Pell pair from Theorem 1.4. Induction yields $p_k^2 - 2 q_k^2 = 1$, $p_k = 2 M_k + 1$ odd, $q_k = 2 N_k$ even, and $p_k \ge 3^{k+1}$, so that
+
+\begin{equation}
+\eta_k := \frac{p_k - q_k\sqrt{2}}{2\sqrt{2}} \in \left(0,\, \frac{1}{2\sqrt{2}\, p_k}\right), \qquad N_k - \frac{1}{2} - \frac{M_k}{\sqrt{2}} = \frac{2 - \sqrt{2}}{4} - \eta_k. \tag{21}
+\end{equation}
+
+Work at translation $t_* = (0, 1/\sqrt{2}) = R_{\pi/4}(1/2, 1/2)$. Rotating by $-\pi/4$ converts $\|g - (R_{\pi/4}(h) + t_*)\|_2^2$ for $g = (x, y)$ and $h = (u, v)$ into
+
+\begin{equation}
+\left(\left(u + \frac{1}{2}\right) - \frac{x + y}{\sqrt{2}}\right)^2 + \left(\left(v + \frac{1}{2}\right) - \frac{y - x}{\sqrt{2}}\right)^2. \tag{22}
+\end{equation}
+
+Start with the $\ell_1$-diamond $A_k^0 := \{(x, y) \in \mathbb{Z}^2 : |x| + |y| \le M_k\}$ of cardinality $M_k^2 + (M_k + 1)^2 = q_k^2 + 1$ and the half-shifted square $B_k^0 := [-N_k, N_k - 1]^2 \cap \mathbb{Z}^2$ of cardinality $q_k^2$. For $g \in A_k^0$ and $h \notin B_k^0$, say $u \ge N_k$ with $x + y = M_k$, the first term of (22) equals $((2 + \sqrt{2})/4 - \eta_k)^2 \to \cos^4(\pi/8)$, which dips below $S_2^2$ precisely when the tangential coordinate $d = y - x$ comes within the critical nibble radius
+
+\begin{equation}
+\Delta := \frac{3\sqrt{2}}{4} - 1 = 0.060660171779821\ldots \tag{23}
+\end{equation}
+
+of $v(d) + 1/2$ after division by $\sqrt{2}$, where $v(d) := \lfloor d/\sqrt{2} \rfloor$. The choice (23) simultaneously satisfies the two exact identities
+
+\begin{equation}
+\left(\frac{2 + \sqrt{2}}{4}\right)^2 + \Delta^2 = \frac{10 - 5\sqrt{2}}{4} = S_2^2, \qquad \left(\frac{3\sqrt{2}}{4} - \frac{1}{2}\right)^2 + \left(\frac{1}{\sqrt{2}} - \Delta\right)^2 = \frac{10 - 5\sqrt{2}}{4} = S_2^2. \tag{24}
+\end{equation}
+
+Define the nibble index set
+
+\begin{equation}
+D_k := \left\{d \in [-M_k, M_k] \cap \mathbb{Z} : d \equiv M_k \pmod{2},\; \left|\left(v(d) + \frac{1}{2}\right) - \frac{d}{\sqrt{2}}\right| < \Delta\right\}. \tag{25}
+\end{equation}
+
+Every $d \in D_k$ satisfies $|d| \le M_k - 2$ and $-N_k + 1 \le v(d) \le N_k - 2$, and $d \mapsto v(d)$ is injective on $D_k$ because $2\Delta\sqrt{2} < 1$. Hence the four boundary-nibble images
+
+\begin{equation}
+A_k^{\mathrm{rem}} := \bigsqcup_{d \in D_k} \left\{\Bigl(\tfrac{M_k - d}{2}, \tfrac{M_k + d}{2}\Bigr),\,
+\Bigl(\tfrac{-M_k - d}{2}, \tfrac{-M_k + d}{2}\Bigr),\,
+\Bigl(\tfrac{d - M_k}{2}, \tfrac{d + M_k}{2}\Bigr),\,
+\Bigl(\tfrac{d + M_k}{2}, \tfrac{d - M_k}{2}\Bigr)\right\} \subset A_k^0 \tag{26}
+\end{equation}
+
+and the four matched square-edge images
+
+\begin{equation}
+B_k^{\mathrm{rem}} := \bigsqcup_{d \in D_k} \bigl\{(N_k - 1, v(d)),\, (-N_k, v(d)),\, (v(d), N_k - 1),\, (v(d), -N_k)\bigr\} \subset B_k^0 \tag{27}
+\end{equation}
+
+each contain exactly $4 |D_k|$ points, preserving the unit surplus $|A_k'| = q_k^2 + 1 - 4|D_k| = |B_k'| + 1$ for $A_k' := A_k^0 \setminus A_k^{\mathrm{rem}}$ and $B_k' := B_k^0 \setminus B_k^{\mathrm{rem}}$. Now take any $g = (x, y) \in A_k'$ and any $h = (u, v) \notin B_k'$:
+
+\begin{itemize}
+\item If $h \notin B_k^0$, say by fourfold symmetry $u \ge N_k$, write $s = x + y \le M_k$ and $d = y - x$. When $s = M_k$, membership in $A_k'$ ensures $d \notin D_k$, so the first identity in (24) gives $((2 + \sqrt{2})/4 - \eta_k)^2 + \Delta^2 \ge S_2^2 - \frac{2 + \sqrt{2}}{2}\eta_k$. When $s \le M_k - 1$, the normal clearance alone exceeds $(2 + 3\sqrt{2})/4 - \eta_k > S_2$.
+\item If $h \in B_k^{\mathrm{rem}}$, say $(u, v) = (N_k - 1, v(d_0))$ with $d_0 \in D_k$, write $s = x + y \le M_k$ and $d = y - x$. If $s = M_k$, then $d \equiv M_k \equiv d_0 \pmod{2}$ and $d \ne d_0$ (since $g \notin A_k^{\mathrm{rem}}$), so $|d - d_0| \ge 2$ and the tangential clearance alone is at least $\sqrt{2} - \Delta > S_2$. If $s = M_k - 1$, then $d \not\equiv M_k \equiv d_0 \pmod{2}$ forces $|d - d_0| \ge 1$, giving normal clearance at least $3\sqrt{2}/4 - 1/2 - \eta_k$ and tangential clearance at least $1/\sqrt{2} - \Delta$, so the second identity in (24) yields $(3\sqrt{2}/4 - 1/2 - \eta_k)^2 + (1/\sqrt{2} - \Delta)^2 \ge S_2^2 - \frac{2 + \sqrt{2}}{2}\eta_k$. If $s \le M_k - 2$, the normal clearance alone is at least $(2 + 3\sqrt{2})/4 - \eta_k > S_2$.
+\end{itemize}
+Since $\frac{2 + \sqrt{2}}{2}\eta_k < \frac{2 + \sqrt{2}}{4\sqrt{2}\, p_k} < \frac{1}{2 p_k}$, this establishes (8) (\leandecl{OeisA307110.\allowbreak nibbled\_\allowbreak pell\_\allowbreak diamond\_\allowbreak finite\_\allowbreak lower\_\allowbreak bound}). Notice the exact geometric duality with Section 3: removing a boundary point on $x + y = M_k$ together with its sole close partner $(N_k - 1, v(d_0))$ balances the exterior pair clearance against the newly exposed interior diagonal clearance on $x + y = M_k - 1$, forcing both to meet at $S_2 = \sqrt{5}\sin(\pi/8)$. Table~\ref{tab:pell} records the parameters and exact minimum boundary clearances for $k = 0, \ldots, 4$; already at $k = 2$ ($p_2 = 99$, $q_2 = 70$, $|D_2| = 4$), the finite clearance $0.854242064$ strictly exceeds the un-nibbled limit $\cos^2(\pi/8) \approx 0.853553391$, and $p_k(S_2 - d_{\min}(k)) \to 1/(8 S_2) = 0.146078\ldots$.
+
+\begin{table}[htbp]
+\centering
+\caption{Nibbled Pell-diamond witness parameters for $k = 0, \ldots, 4$, showing $(p_k, q_k)$, nibble count $|D_k|$, cardinalities $|A_k'| = |B_k'| + 1$, the bound $\sqrt{S_2^2 - 1/(2 p_k)}$ of (8), the exact boundary minimum $d_{\min}(k) = \min_{g \in A_k',\, h \notin B_k'} \|g - (R_{\pi/4}(h) + t_*)\|_2$, and the scaled deficit $p_k(S_2 - d_{\min}(k))$.}
+\label{tab:pell}
+\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}rcrrrrrr@{}}
+\toprule
+$k$ & $(p_k, q_k)$ & $|D_k|$ & $|A_k'|$ & $|B_k'|$ & $\sqrt{S_2^2 - 1/(2 p_k)}$ & $d_{\min}(k)$ & $p_k(S_2 - d_{\min}(k))$ \\
+\midrule
+0 & $(3, 2)$ & $0$ & $5$ & $4$ & $0.752041$ & $0.819495500$ & $0.108632$ \\
+1 & $(17, 12)$ & $0$ & $145$ & $144$ & $0.838344$ & $0.847498714$ & $0.139527$ \\
+2 & $(99, 70)$ & $4$ & $4885$ & $4884$ & $0.852750$ & $0.854242064$ & $0.144946$ \\
+3 & $(577, 408)$ & $32$ & $166337$ & $166336$ & $0.855200$ & $0.855453337$ & $0.145884$ \\
+4 & $(3363, 2378)$ & $200$ & $5654085$ & $5654084$ & $0.855619$ & $0.855662742$ & $0.146045$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Kronecker density, all-translation attainment, and rational contrast}
+
+For arbitrary $t \in \mathbb{R}^2$ and $\varepsilon > 0$, choosing $g_0 = (m_1 - m_2, m_1 + m_2)$ and $h_0 = (-k_1, -k_2)$ decouples the two $\pi/4$-rotated coordinates of $R_{\pi/4}(h_0) - g_0$ into $(-(m_1\sqrt{2} + k_1),\, m_2\sqrt{2} + k_2)$, so two independent one-dimensional approximations in $\mathbb{Z}\sqrt{2} + \mathbb{Z}$ show that $R_{\pi/4}(\mathbb{Z}^2) - \mathbb{Z}^2$ is dense in $\mathbb{R}^2$.
+
+\begin{itemize}
+\item {\itshape Universal lower bound:} Given $t \in \mathbb{R}^2$, $0 \le r < S_2$, and an injection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$, set $\delta = (S_2 - r)/2$, choose $k$ with $1/(2 p_k) < S_2^2 - (r + \delta)^2$, and select $g_0, h_0 \in \mathbb{Z}^2$ with $\|(R_{\pi/4}(h_0) - g_0) - (t_* - t)\|_2 < \delta$. Applying Theorem~1.4 to the shifted injection $Q(g) := P(g - g_0) + h_0$ produces $g \in A_k'$ with $\|g - (R_{\pi/4}(Q(g)) + t_*)\|_2 > r + \delta$, and the triangle inequality gives $\|(g - g_0) - (R_{\pi/4}(P(g - g_0)) + t)\|_2 > r$ (\leandecl{OeisA307110.\allowbreak universal\_\allowbreak lower\_\allowbreak bound\_\allowbreak injective}). For any surjection $P$, choosing a right inverse and applying the orientation-reversing isometry exchanging $\mathbb{Z}^2$ and $R_{\pi/4}(\mathbb{Z}^2)$ yields the dual bound (\leandecl{OeisA307110.\allowbreak universal\_\allowbreak lower\_\allowbreak bound\_\allowbreak surjective}).
+\item {\itshape Universal attainment:} Given $t \in \mathbb{R}^2$ and $n \in \mathbb{N}$, pick $g_n, h_n \in \mathbb{Z}^2$ with $\|(R_{\pi/4}(h_n) - g_n) + t\|_2 < 1/(n + 1)$. The shifted bijections $P_n(g) := P_{\mathrm{std}}(g + g_n) - h_n$ satisfy $\|g - (R_{\pi/4}(P_n(g)) + t)\|_2 \le S_2 + 1/(n + 1) \le S_2 + 1$ for all $g \in \mathbb{Z}^2$. For each $g \in \mathbb{Z}^2$, the forward values $P_n(g)$ range inside the finite lattice disk $\{h \in \mathbb{Z}^2 : \|g - (R_{\pi/4}(h) + t)\|_2 \le S_2 + 1\}$, and for each $h \in \mathbb{Z}^2$, the preimages $Q_n(h) = P_n^{-1}(h)$ range inside the finite lattice disk $\{g \in \mathbb{Z}^2 : \|g - (R_{\pi/4}(h) + t)\|_2 \le S_2 + 1\}$. Cantor diagonal extraction along a surjection $\mathbb{N} \to \mathbb{Z}^2 \oplus \mathbb{Z}^2$ produces nested infinite index sets stabilizing both $P_n(g) \to P(g)$ and $Q_n(h) \to Q(h)$ simultaneously, yielding a two-sided bijection $P : \mathbb{Z}^2 \to \mathbb{Z}^2$ with $\|g - (R_{\pi/4}(P(g)) + t)\|_2 \le S_2$ for all $g \in \mathbb{Z}^2$ (\leandecl{OeisA307110.\allowbreak universal\_\allowbreak attainment\_\allowbreak all\_\allowbreak translations}).
+\end{itemize}
+In contrast, for the rational Pythagorean rotation $R_{3/5, 4/5}$, the subgroup $R_{3/5, 4/5}(\mathbb{Z}^2) - \mathbb{Z}^2 = \frac{1}{5}\mathbb{Z}^2$ is discrete rather than dense, and the intersection $\Lambda_5 := \mathbb{Z}^2 \cap R_{3/5, 4/5}(\mathbb{Z}^2) = \mathbb{Z}(2, 1) \oplus \mathbb{Z}(-1, 2)$ has index $5$ in both grids. Lifting the residue-complete five-point matchings mapping $(r, 0)$ for $r = 0, 1, 2, 3, 4$ to $(0, 0)$, $(1, -1)$, $(1, -2)$, $(2, -2)$, $(2, -3)$ at $t = (0, 0)$ and to $(0, 0)$, $(0, -1)$, $(1, -1)$, $(1, -2)$, $(2, -3)$ at $t = (1/2, 1/2)$ by $\Lambda_5$-periodicity gives bijections achieving $\sqrt{5}/5$ and $\sqrt{2}/2$, respectively. Conversely, for any $(k, m) \in \mathbb{Z}^2$, the nearest-neighbor distance from $(1, 0)$ to $R_{3/5, 4/5}(k, m)$ satisfies $25\|(1, 0) - R_{3/5, 4/5}(k, m)\|_2^2 = (5 - 3k + 4m)^2 + (4k + 3m)^2 \ge 5$ (divisible by $5$ and nonzero since $(1, 0) \notin R_{3/5, 4/5}(\mathbb{Z}^2)$), while at $t = (1/2, 1/2)$ the identity
+
+\begin{equation}
+\begin{aligned}
+100\,\bigl\|(2, 0) - \bigl(R_{3/5, 4/5}(k, m) + (\tfrac{1}{2}, \tfrac{1}{2})\bigr)\bigr\|_2^2
+&= (6k - 8m - 15)^2 + (8k + 6m + 5)^2 \\
+&= 25\bigl((2k - 1)^2 + (2m + 3)^2\bigr) \ge 50
+\end{aligned} \tag{28}
+\end{equation}
+
+forces every map to displace $(2, 0)$ by at least $\sqrt{2}/2 > \sqrt{5}/5$ (\leandecl{OeisA307110.\allowbreak pythagorean\allowbreak Grid\_\allowbreak translation\_\allowbreak sensitivity}), matching the irrational-versus-rational dichotomy noted in \cite{Fricke2016}.
+
+\section{Formal Verification in Lean}
+
+All definitions and theorems are formalized in \leandecl{OeisA307110.\allowbreak lean} in Lean using solely the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero unproved assumptions and zero reflection tactics. Tables~\ref{tab:lean-defs} and~\ref{tab:lean-thms} index all nineteen public definitions and all nineteen exported theorems in strictly ascending source-line order.
+
+\begin{table}[htbp]
+\centering
+\caption{Public definitions (lines 43--161) in \texttt{OeisA307110.lean}.}
+\label{tab:lean-defs}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Declaration & Source anchor & Mathematical content \\
+\midrule
+\texttt{OeisA307110.stdGrid} & \texttt{OeisA307110.lean\#L43} & Standard integer square grid embedding $\mathbb{Z}^2 \hookrightarrow \mathbb{R}^2$ \\
+\texttt{OeisA307110.rotQuarterPiGrid} & \texttt{OeisA307110.lean\#L47} & Unit square grid $R_{\pi/4}(\mathbb{Z}^2)$ rotated by $\pi/4$ \\
+\texttt{OeisA307110.planeDist} & \texttt{OeisA307110.lean\#L51} & Planar Euclidean distance on $\mathbb{R}^2$ \\
+\texttt{OeisA307110.symGridG} & \texttt{OeisA307110.lean\#L55} & Symmetric $+\pi/8$-rotated grid $G : \mathbb{Z}^2 \to \mathbb{R}^2$ \\
+\texttt{OeisA307110.symGridH} & \texttt{OeisA307110.lean\#L60} & Symmetric $-\pi/8$-rotated grid $H : \mathbb{Z}^2 \to \mathbb{R}^2$ \\
+\texttt{OeisA307110.stripBound} & \texttt{OeisA307110.lean\#L65} & Strip-bijection supremum $S_1 = \cos(\pi/8)$ \\
+\texttt{OeisA307110.minimaxBound} & \texttt{OeisA307110.lean\#L69} & Exact minimax constant $S_2 = \sqrt{5}\sin(\pi/8)$ \\
+\texttt{OeisA307110.nearInt} & \texttt{OeisA307110.lean\#L73} & Half-up nearest-integer rounding $\mathrm{nint}(x) = \lfloor x + 1/2 \rfloor$ \\
+\texttt{OeisA307110.strip\allowbreak Bijection} & \texttt{OeisA307110.lean\#L77} & Explicit strip bijection $P_0 : \mathbb{Z}^2 \to \mathbb{Z}^2$ \\
+\texttt{OeisA307110.strip\allowbreak Inverse} & \texttt{OeisA307110.lean\#L84} & Closed-form two-sided inverse map $P_0^{-1} : \mathbb{Z}^2 \to \mathbb{Z}^2$ \\
+\texttt{OeisA307110.repairQuad} & \texttt{OeisA307110.lean\#L92} & Local diagonal four-pair repair witness selector \\
+\texttt{OeisA307110.repaired\allowbreak Bijection} & \texttt{OeisA307110.lean\#L119} & Four-pair locally repaired bijection $P_{\mathrm{rep}}$ \\
+\texttt{OeisA307110.stdRepairedBijection} & \texttt{OeisA307110.lean\#L130} & Standard-frame repaired bijection $P_{\mathrm{std}}$ \\
+\texttt{OeisA307110.phaseDistSq} & \texttt{OeisA307110.lean\#L135} & Squared displacement kernel $\Phi(a, b)$ on $[-1/2, 1/2)^2$ \\
+\texttt{OeisA307110.badPhaseSlice} & \texttt{OeisA307110.lean\#L141} & One-dimensional violating-fiber measure $\sigma(b)$ \\
+\texttt{OeisA307110.bad\allowbreak Pair\allowbreak Density} & \texttt{OeisA307110.lean\#L146} & Closed-form violating-pair density $\mu(\mathcal{B})$ \\
+\texttt{OeisA307110.pellPair} & \texttt{OeisA307110.lean\#L152} & Even-index positive Pell sequence $(p_k, q_k)$ with $p_k^2 - 2 q_k^2 = 1$ \\
+\texttt{OeisA307110.pythagoreanGrid} & \texttt{OeisA307110.lean\#L157} & Rational Pythagorean $(3/5, 4/5)$-rotated square grid \\
+\texttt{OeisA307110.matchingThresholds} & \texttt{OeisA307110.lean\#L161} & Achievable bijective matching-threshold set $\mathcal{T}(F, t)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems (lines 381--7140) in \texttt{OeisA307110.lean}.}
+\label{tab:lean-thms}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{2.05in}@{}}
+\toprule
+Declaration & Source anchor & Mathematical content \\
+\midrule
+\texttt{OeisA307110.stripBound\_and\_minimaxBound\_algebraic} & \texttt{OeisA307110.lean\#L381} & Radical forms, quartic equations, ordering, and bounds \\
+\texttt{OeisA307110.symGrid\_isometry\_rotQuarterPiGrid} & \texttt{OeisA307110.lean\#L426} & Isometry between $(G, H)$ and $(\mathbb{Z}^2, R_{\pi/4}(\mathbb{Z}^2))$ \\
+\texttt{OeisA307110.strip\allowbreak Bijection\_leftInverse\_and\_bijective} & \texttt{OeisA307110.lean\#L649} & Two-sided inverse, bijectivity, and oddness of $P_0$ \\
+\texttt{OeisA307110.strip\allowbreak Bijection\_strict\_upper\_and\_sharp} & \texttt{OeisA307110.lean\#L1076} & Strict upper bound and sharp supremum $\cos(\pi/8)$ \\
+\texttt{OeisA307110.violating\_pair\_linf\_separation} & \texttt{OeisA307110.lean\#L2346} & Sharp $L_\infty \ge 4$ dual-grid separation and witnesses \\
+\texttt{OeisA307110.repaired\allowbreak Bijection\_bijective\_and\_symmetries} & \texttt{OeisA307110.lean\#L3354} & Bijectivity, oddness, and four-cycle law of $P_{\mathrm{rep}}$ \\
+\texttt{OeisA307110.repaired\allowbreak Bijection\_strict\_upper\_bound} & \texttt{OeisA307110.lean\#L3409} & Strict pointwise bound $d_{\mathrm{rep}}(g) < \sqrt{5}\sin(\pi/8)$ \\
+\texttt{OeisA307110.stdRepairedBijection\_strict\_upper\_bound} & \texttt{OeisA307110.lean\#L3423} & Standard-frame odd origin-fixing strict upper bound \\
+\texttt{OeisA307110.repaired\allowbreak Bijection\_sharp\_supremum} & \texttt{OeisA307110.lean\#L3442} & Sharp supremum $\sup_g d_{\mathrm{rep}}(g) = \sqrt{5}\sin(\pi/8)$ \\
+\texttt{OeisA307110.first\_violation\_at\_norm\_sq\_forty} & \texttt{OeisA307110.lean\#L4438} & Exact onset of violations and repairs at $i^2 + j^2 = 40$ \\
+\texttt{OeisA307110.integral\_bad\allowbreak Phase\allowbreak Slice\_eq\_bad\allowbreak Pair\allowbreak Density} & \texttt{OeisA307110.lean\#L5460} & Exact Lebesgue integral evaluation of $\mu(\mathcal{B})$ \\
+\texttt{OeisA307110.bad\allowbreak Pair\allowbreak Density\_bounds} & \texttt{OeisA307110.lean\#L5988} & Rational enclosures for $\mu(\mathcal{B})$ and $4\mu(\mathcal{B})$ \\
+\texttt{OeisA307110.nibbled\_pell\_diamond\_finite\_lower\_bound} & \texttt{OeisA307110.lean\#L6440} & Theorem 1.4: nibbled Pell-diamond obstruction \\
+\texttt{OeisA307110.universal\_lower\_bound\_injective} & \texttt{OeisA307110.lean\#L6796} & Sharp lower bound for all injections and all $t$ \\
+\texttt{OeisA307110.universal\_lower\_bound\_surjective} & \texttt{OeisA307110.lean\#L6878} & Dual sharp lower bound for all surjections and all $t$ \\
+\texttt{OeisA307110.universal\_attainment\_all\_translations} & \texttt{OeisA307110.lean\#L6988} & Attainment of $\sqrt{5}\sin(\pi/8)$ for every $t \in \mathbb{R}^2$ \\
+\texttt{OeisA307110.isLeast\_matchingThresholds\_rotQuarterPiGrid} & \texttt{OeisA307110.lean\#L7104} & Theorem 1.1: least element and infimum for all $t$ \\
+\texttt{OeisA307110.oeis\_a307110} & \texttt{OeisA307110.lean\#L7116} & Combined three-part resolution theorem \\
+\texttt{OeisA307110.pythagorean\allowbreak Grid\_translation\_sensitivity} & \texttt{OeisA307110.lean\#L7140} & Theorem 1.5: rational $(3/5, 4/5)$ sensitivity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{BuragoKleiner1998}
+D. Burago and B. Kleiner, Separated nets in Euclidean space and Jacobians of biLipschitz maps, {\itshape Geom.\ Funct.\ Anal.}\ \textbf{8} (1998), no.~2, 273--282. \url{https://doi.org/10.1007/s000390050056}
+
+\bibitem{Carstens1999}
+H.-G. Carstens, W. A. Deuber, W. Thumser, and E. Koppenrade, Geometrical bijections in discrete lattices, {\itshape Combin.\ Probab.\ Comput.}\ \textbf{8} (1999), no.~1--2, 109--129. \url{https://doi.org/10.1017/S0963548398003484}
+
+\bibitem{DuneauOguey1991}
+M. Duneau and C. Oguey, Bounded interpolations between lattices, {\itshape J. Phys.\ A} \textbf{24} (1991), no.~2, 461--475. \url{https://doi.org/10.1088/0305-4470/24/2/019}
+
+\bibitem{FrettlohGarber2018}
+D. Frettl\"oh and A. Garber, Pisot substitution sequences, one dimensional cut-and-project sets and bounded remainder sets with fractal boundary, {\itshape Indag.\ Math.\ (N.S.)}\ \textbf{29} (2018), no.~4, 1114--1130. \url{https://doi.org/10.1016/j.indag.2018.05.012}
+
+\bibitem{Fricke2016}
+J. Fricke, Symmetric graphs have symmetric matchings, preprint (2016), arXiv:1607.07426. \url{https://arxiv.org/abs/1607.07426}
+
+\bibitem{Hall1935}
+P. Hall, On representatives of subsets, {\itshape J. London Math.\ Soc.}\ \textbf{10} (1935), no.~1, 26--30. \url{https://doi.org/10.1112/jlms/s1-10.37.26}
+
+\bibitem{HaynesKellyWeiss2014}
+A. Haynes, M. Kelly, and B. Weiss, Equivalence relations on separated nets arising from linear toral flows, {\itshape Proc.\ Lond.\ Math.\ Soc.\ (3)} \textbf{109} (2014), no.~5, 1203--1228. \url{https://doi.org/10.1112/plms/pdu036}
+
+\bibitem{Laczkovich1990}
+M. Laczkovich, Equidecomposability and discrepancy; a solution of Tarski's circle-squaring problem, {\itshape J. Reine Angew.\ Math.}\ \textbf{404} (1990), 77--117. \url{https://doi.org/10.1515/crll.1990.404.77}
+
+\bibitem{Laczkovich1992}
+M. Laczkovich, Uniformly spread discrete sets in $\mathbb{R}^d$, {\itshape J. London Math.\ Soc.\ (2)} \textbf{46} (1992), no.~1, 39--57. \url{https://doi.org/10.1112/jlms/s2-46.1.39}
+
+\bibitem{Mathar2008}
+R. J. Mathar, The On-Line Encyclopedia of Integer Sequences, Entry A144981: Decimal expansion of $\cos(\pi/8) = \cos(22.5^\circ)$ (2008). \url{https://oeis.org/A144981}
+
+\bibitem{McMullen1998}
+C. T. McMullen, Lipschitz maps and nets in Euclidean space, {\itshape Geom.\ Funct.\ Anal.}\ \textbf{8} (1998), no.~2, 304--314. \url{https://doi.org/10.1007/s000390050058}
+
+\bibitem{Nagel2025}
+K. Nagel, A lower bound for double lattice bijections, note on OEIS A386241, 2~pp.\ (2025). \url{https://oeis.org/A386241/a386241.pdf}
+
+\bibitem{Pfoertner2019A307110}
+H. Pfoertner, The On-Line Encyclopedia of Integer Sequences, Entry A307110: Index of matching grid point in the bijection between two infinite quadratic grids with one grid rotated by $\pi/4$ around the common point $(0, 0)$, using an enumeration of the grid points by A305575 and A305576 (following a proposal by R. Rosenthal, 2019). \url{https://oeis.org/A307110}
+
+\bibitem{Pfoertner2019A307731}
+H. Pfoertner, The On-Line Encyclopedia of Integer Sequences, Entry A307731: Results of strip bijection as described in A307110 with additional application of local repairs to reduce the maximum wobbling distance $S$ from $S_1 = \cos(\pi/8)$ to $S_2 = \sqrt{5}\sin(\pi/8)$ (2019). \url{https://oeis.org/A307731}
+
+\bibitem{Pfoertner2025A386241}
+H. Pfoertner, The On-Line Encyclopedia of Integer Sequences, Entry A386241: Decimal expansion of $\sqrt{5}\sin(\pi/8)$ (2025). \url{https://oeis.org/A386241}
+
+\bibitem{RosenthalPfoertner2023}
+R. Rosenthal and H. Pfoertner, The On-Line Encyclopedia of Integer Sequences, Entry A367150: Results of the strip bijection as described in A307110 with subsequent reassignment of the pair connections at all locations, in which $4$ points of a unit square in one grid are mapped to a unit square in the other (rotated by $\pi/4$) grid in such a way that the maximum distance of the two points in the $4$ assigned pairs is minimized (2023). \url{https://oeis.org/A367150}
+
+\end{thebibliography}
+
+\end{document}

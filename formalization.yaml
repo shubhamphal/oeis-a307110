@@ -1,0 +1,386 @@
+version: "v0.4"
+
+project:
+  name: "oeis-a307110"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving the open two-sided minimax matching
+    distance conjecture of OEIS A307110, A307731, and A386241 (cataloged by Hugo Pfoertner and
+    Rainer Rosenthal following Wolfgang Thumser and Klaus Nagel; see also Jan Fricke,
+    arXiv:1607.07426). For the planar square lattice Z^2 and its counter-clockwise pi/4 rotation
+    R_{pi/4}(Z^2), we prove that for every planar translation t in R^2 the exact minimax Euclidean
+    matching distance across all bijections Z^2 -> Z^2 equals sqrt(5) * sin(pi/8) =
+    sqrt(10 - 5 * sqrt(2)) / 2 (the smaller positive root of 8 x^4 - 40 x^2 + 25 = 0) and is
+    attained by a bijection for every t. At t = 0, we formalize the A307110 strip bijection with
+    its closed-form inverse and sharp strict bound cos(pi/8), prove sharp L_infty >= 4 dual-grid
+    separation of all pairs exceeding sqrt(5) * sin(pi/8), prove well-definedness, oddness,
+    disjoint four-cycle law, sharp strict bound sqrt(5) * sin(pi/8), and exact onset at
+    i^2 + j^2 = 40 for the A307731 four-pair repaired bijection, evaluate the asymptotic
+    violating-pair phase-space density in closed form as 0.009558400134645..., establish the sharp
+    universal lower bound for all injections, surjections, and translations via nibbled
+    Pell-diamond Hall obstructions and two-dimensional Kronecker density, and prove translation
+    sensitivity for the rational (3/5, 4/5) Pythagorean rotation (sqrt(5)/5 vs. sqrt(2)/2).
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "52C05"
+    - "05C70"
+    - "11J71"
+    - "11D09"
+
+sources:
+  - title: "The Exact Minimax Euclidean Matching Distance Between a Square Grid and Its Quarter-Pi Rotation"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/oeis_a307110.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 11-page AMS paper (LaTeX source at paper/oeis_a307110.tex)
+      proving the exact minimax Euclidean matching distance sqrt(5) * sin(pi/8) and universal
+      attainment across all translations t in R^2 for Z^2 and R_{pi/4}(Z^2), the sharp L_infty >= 4
+      dual-grid separation, four-cycle repair validity, and i^2 + j^2 = 40 onset for the A307110
+      and A307731 bijections, the closed-form violating-pair phase-space density, the nibbled
+      Pell-diamond universal lower bound, and the rational (3/5, 4/5) translation-sensitivity
+      dichotomy.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "OEIS A307110: Index of matching grid point in the bijection between two infinite quadratic grids with one grid rotated by Pi/4 around the common point (0,0), using an enumeration of the grid points by A305575 and A305576"
+    authors:
+      - "Hugo Pfoertner"
+      - "Rainer Rosenthal"
+    type: "web"
+    location: "https://oeis.org/A307110"
+    relationship: "background"
+    note: >
+      The On-Line Encyclopedia of Integer Sequences, Entry A307110 (authored by Hugo Pfoertner
+      following a proposal by Rainer Rosenthal, March 28, 2019), recording the strip bijection of
+      Klaus Nagel with supremum distance cos(pi/8) and stating the open conjecture that
+      sqrt(5) * sin(pi/8) is the exact minimax matching distance achieved by four-pair local
+      repairs.
+  - title: "OEIS A307731: Results of strip bijection as described in A307110 with additional application of local repairs to reduce the maximum wobbling distance S from S1=cos(Pi/8) to S2=sqrt(5)*sin(Pi/8)"
+    authors:
+      - "Hugo Pfoertner"
+    type: "web"
+    location: "https://oeis.org/A307731"
+    relationship: "background"
+    note: >
+      The On-Line Encyclopedia of Integer Sequences, Entry A307731 (authored by Hugo Pfoertner,
+      April 25, 2019), recording the locally repaired four-pair bijection, its empirical 0.956%
+      violation frequency, and the open problem of proving global validity of the four-pair repair.
+  - title: "OEIS A386241: Decimal expansion of sqrt(5)*sin(Pi/8)"
+    authors:
+      - "Hugo Pfoertner"
+    type: "web"
+    location: "https://oeis.org/A386241"
+    relationship: "background"
+    note: >
+      The On-Line Encyclopedia of Integer Sequences, Entry A386241 (authored by Hugo Pfoertner,
+      July 18, 2025), cataloging the constant sqrt(5) * sin(pi/8) = 0.855706168631283..., its
+      minimal polynomial 8 x^4 - 40 x^2 + 25 (Joerg Arndt, August 2, 2025), and the two-page
+      limiting-rectangle note of Klaus Nagel (August 17, 2025).
+  - title: "OEIS A367150: Results of the strip bijection as described in A307110 with subsequent reassignment of the pair connections at all locations, in which 4 points of a unit square in one grid are mapped to a unit square in the other (rotated by Pi/4) grid in such a way that the maximum distance of the two points in the 4 assigned pairs is minimized"
+    authors:
+      - "Rainer Rosenthal"
+      - "Hugo Pfoertner"
+    type: "web"
+    location: "https://oeis.org/A367150"
+    relationship: "background"
+    note: >
+      The On-Line Encyclopedia of Integer Sequences, Entry A367150 (authored by Rainer Rosenthal
+      and Hugo Pfoertner, November 22, 2023), recording the related unit-square reassignment
+      variant of A307110.
+  - title: "Geometrical bijections in discrete lattices"
+    authors:
+      - "Hans-Georg Carstens"
+      - "Walter A. Deuber"
+      - "Wolfgang Thumser"
+      - "Elke Koppenrade"
+    type: "paper"
+    location: "https://doi.org/10.1017/S0963548398003484"
+    relationship: "background"
+    note: >
+      Combinatorics, Probability and Computing 8 (1999), no. 1-2, 109-129; background existence of
+      bounded-displacement bijections between planar lattices of equal covolume.
+  - title: "Symmetric graphs have symmetric matchings"
+    authors:
+      - "Jan Fricke"
+    type: "paper"
+    location: "https://arxiv.org/abs/1607.07426"
+    relationship: "background"
+    note: >
+      Preprint arXiv:1607.07426 (July 25, 2016), Section 1; background summary of the pi/4 rotated
+      square-grid minimax matching problem and translation sensitivity for rational rotations.
+
+status:
+  scope: >
+    Complete proofs of all 19 exported theorems in namespace OeisA307110: exact algebraic forms,
+    quartic minimal relations, and ordering for cos(pi/8) and sqrt(5) * sin(pi/8)
+    (stripBound_and_minimaxBound_algebraic); exact isometry between the symmetric +-pi/8 frame and
+    (Z^2, R_{pi/4}(Z^2)) (symGrid_isometry_rotQuarterPiGrid); closed-form two-sided inverse,
+    bijectivity, and odd symmetry of the A307110 strip bijection
+    (stripBijection_leftInverse_and_bijective); strict upper bound and sharp supremum cos(pi/8)
+    (stripBijection_strict_upper_and_sharp); sharp L_infty >= 4 separation of distinct violating
+    pairs in both grids with L_infty = 4 witnesses (violating_pair_linf_separation); global
+    bijectivity, odd symmetry, and fourth-power identity for the A307731 repaired bijection
+    (repairedBijection_bijective_and_symmetries); strict pointwise bound sqrt(5) * sin(pi/8) in
+    both the symmetric and standard frames (repairedBijection_strict_upper_bound and
+    stdRepairedBijection_strict_upper_bound); sharp supremum sqrt(5) * sin(pi/8)
+    (repairedBijection_sharp_supremum); exact onset of violations and repairs at i^2 + j^2 = 40
+    (first_violation_at_norm_sq_forty); exact Lebesgue integral evaluation and six-digit rational
+    bounds for the violating-pair phase-space density (integral_badPhaseSlice_eq_badPairDensity
+    and badPairDensity_bounds); finite nibbled Pell-diamond Hall obstruction
+    (nibbled_pell_diamond_finite_lower_bound); universal sharp lower bounds for all injections and
+    all surjections across all translations (universal_lower_bound_injective and
+    universal_lower_bound_surjective); Cantor-diagonal attainment of sqrt(5) * sin(pi/8) for every
+    translation t in R^2 (universal_attainment_all_translations); IsLeast and exact sInf
+    evaluation of matchingThresholds together with the combined three-part resolution theorem
+    (isLeast_matchingThresholds_rotQuarterPiGrid and oeis_a307110); and translation sensitivity
+    sqrt(5)/5 < sqrt(2)/2 for the rational (3/5, 4/5) Pythagorean rotation
+    (pythagoreanGrid_translation_sensitivity).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        Strip-bijection and two-variable phase reduction, six-cap parity-restricted L_infty >= 4
+        dual-grid separation and four-pair cyclic repair verification, exact onset at i^2 + j^2 =
+        40, closed-form Lebesgue integration and rational enclosure of the violating-pair
+        phase-space density, nibbled Pell-diamond finite Hall obstructions, Kronecker-density
+        transfer and Cantor-diagonal attainment for all translations, rational (3/5, 4/5)
+        Pythagorean comparison, Lean 4 formalization in OeisA307110.lean, and companion paper
+        paper/oeis_a307110.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of all 19 public definitions and all 19 exported theorems against
+    OEIS A307110, A307731, and A386241, checked zero-sorry and standard-axiom-only compilation
+    under mathlibStandardSet linters at default heartbeat budget, verified Challenge.lean against
+    Solution.lean across all 19 theorems with comparator, and checked numerical tables and
+    declaration alignment with paper/oeis_a307110.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - "OeisA307110"
+
+alignment:
+  definitions:
+    - source: "Section 1.1: standard integer square grid embedding Z^2 -> R^2"
+      lean: "OeisA307110.stdGrid"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Maps (i, j) in Z x Z to ((i : R), (j : R))."
+    - source: "Equation (2): counter-clockwise pi/4-rotated unit square grid R_{pi/4}(Z^2)"
+      lean: "OeisA307110.rotQuarterPiGrid"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Maps (k, m) in Z x Z to ((k - m) / sqrt(2), (k + m) / sqrt(2))."
+    - source: "Equation (1): planar Euclidean distance on R^2"
+      lean: "OeisA307110.planeDist"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Defines sqrt((p.1 - q.1)^2 + (p.2 - q.2)^2) for p, q in R x R."
+    - source: "Equation (3): symmetric +pi/8-rotated unit square grid G"
+      lean: "OeisA307110.symGridG"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Maps (i, j) to (i cos(pi/8) - j sin(pi/8), i sin(pi/8) + j cos(pi/8))."
+    - source: "Equation (3): symmetric -pi/8-rotated unit square grid H"
+      lean: "OeisA307110.symGridH"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Maps (k, m) to (k cos(pi/8) + m sin(pi/8), -k sin(pi/8) + m cos(pi/8))."
+    - source: "Equation (4): strip-bijection supremum constant S_1 = cos(pi/8)"
+      lean: "OeisA307110.stripBound"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Defined directly as Real.cos (Real.pi / 8)."
+    - source: "Equation (5): exact minimax matching distance S_2 = sqrt(5) * sin(pi/8)"
+      lean: "OeisA307110.minimaxBound"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Defined directly as Real.sqrt 5 * Real.sin (Real.pi / 8)."
+    - source: "Section 2.1: half-up nearest-integer rounding nint(x)"
+      lean: "OeisA307110.nearInt"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Defined as Int.floor (x + 1 / 2)."
+    - source: "Equation (9): A307110 explicit strip bijection P_0 : Z^2 -> Z^2"
+      lean: "OeisA307110.stripBijection"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Three-step nearest-integer strip map (i, j) -> (k, m) between G and H."
+    - source: "Section 2.1: closed-form two-sided inverse P_0^{-1} : Z^2 -> Z^2"
+      lean: "OeisA307110.stripInverse"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Explicit three-step nearest-integer inverse of stripBijection."
+    - source: "Section 3.1: six-cap unit-square four-tuple selector Q(g)"
+      lean: "OeisA307110.repairQuad"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Assigns the oriented unit-square quadruple to each violating lattice point g."
+    - source: "Section 3.2: A307731 locally repaired bijection P_rep : Z^2 -> Z^2"
+      lean: "OeisA307110.repairedBijection"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Applies cyclic four-pair reassignment on every repair quadruple and P_0 elsewhere."
+    - source: "Theorem 1.1(1): standard-frame repaired bijection P_std : Z^2 -> Z^2"
+      lean: "OeisA307110.stdRepairedBijection"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Composes repairedBijection with the quarter-turn (k, m) -> (m, -k)."
+    - source: "Equation (14): two-variable strip-phase squared-distance functional"
+      lean: "OeisA307110.phaseDistSq"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Exact squared Euclidean displacement on the phase domain (-1/2, 1/2)^2."
+    - source: "Section 3.3: one-dimensional violating-fiber Lebesgue measure"
+      lean: "OeisA307110.badPhaseSlice"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Exact vertical fiber length of {a in (-1/2, 1/2) : phaseDistSq(a, b) >= S_2^2}."
+    - source: "Equation (7): closed-form violating-pair phase-space density mu(B)"
+      lean: "OeisA307110.badPairDensity"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Explicit radical-and-arcsine closed form evaluating to 0.009558400134645..."
+    - source: "Theorem 1.4: even-index positive Pell sequence (p_k, q_k) with p_k^2 - 2 q_k^2 = 1"
+      lean: "OeisA307110.pellPair"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Recursive sequence from (3, 2) via (p, q) -> (3 p + 4 q, 2 p + 3 q)."
+    - source: "Theorem 1.5: rational (3/5, 4/5) Pythagorean rotated square grid"
+      lean: "OeisA307110.pythagoreanGrid"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Maps (k, m) to ((3 k - 4 m) / 5, (4 k + 3 m) / 5)."
+    - source: "Equation (6): set T(F, t) of achievable uniform bijective matching thresholds"
+      lean: "OeisA307110.matchingThresholds"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Set of r in R attained by some bijection P : Z^2 -> Z^2 against target grid F + t."
+  statements:
+    - source: "Section 2.1: radical identities, quartic minimal equations, and ordering of S_1, S_2"
+      lean: "OeisA307110.stripBound_and_minimaxBound_algebraic"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves radical forms, 8 S_1^4 - 8 S_1^2 + 1 = 0, 8 S_2^4 - 40 S_2^2 + 25 = 0, and S_1^2 < S_2 < S_1."
+    - source: "Section 1.1: exact isometry between (G, H) and (Z^2, R_{pi/4}(Z^2))"
+      lean: "OeisA307110.symGrid_isometry_rotQuarterPiGrid"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves planeDist(G(g), H(k, m)) = planeDist(stdGrid(g), rotQuarterPiGrid(m, -k))."
+    - source: "Theorem 1.2(1): two-sided inverse, bijectivity, and odd symmetry of stripBijection"
+      lean: "OeisA307110.stripBijection_leftInverse_and_bijective"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves LeftInverse, RightInverse, Bijective, origin fixing, and oddness of P_0."
+    - source: "Theorem 1.2(1): strict upper bound cos(pi/8) and sharp supremum of stripBijection"
+      lean: "OeisA307110.stripBijection_strict_upper_and_sharp"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves strict pointwise inequality < cos(pi/8) and arbitrary closeness to cos(pi/8)."
+    - source: "Theorem 1.2(2): sharp L_infty >= 4 separation of violating pairs in both grids"
+      lean: "OeisA307110.violating_pair_linf_separation"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves dual-grid L_infty >= 4 separation and both L_infty = 4 sharpness witnesses."
+    - source: "Theorem 1.2(3): bijectivity, odd symmetry, and four-cycle order law of repairedBijection"
+      lean: "OeisA307110.repairedBijection_bijective_and_symmetries"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves Bijective, origin fixing, oddness, and (stripInverse o repairedBijection)^4 = id."
+    - source: "Theorem 1.2(3): strict pointwise bound sqrt(5) * sin(pi/8) in symmetric frame"
+      lean: "OeisA307110.repairedBijection_strict_upper_bound"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves planeDist(G(g), H(repairedBijection(g))) < minimaxBound for all g in Z^2."
+    - source: "Theorem 1.1(1): strict pointwise bound sqrt(5) * sin(pi/8) in standard frame"
+      lean: "OeisA307110.stdRepairedBijection_strict_upper_bound"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves bijectivity, origin fixing, oddness, and strict bound < minimaxBound for P_std."
+    - source: "Theorem 1.2(3): sharp supremum sqrt(5) * sin(pi/8) of repairedBijection"
+      lean: "OeisA307110.repairedBijection_sharp_supremum"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves that repaired displacements approach minimaxBound arbitrarily closely from below."
+    - source: "Theorem 1.2(4): exact onset of violations and local repairs at i^2 + j^2 = 40"
+      lean: "OeisA307110.first_violation_at_norm_sq_forty"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves no violations or repairs for i^2 + j^2 < 40 and verifies (-6, 2) and (6, -2)."
+    - source: "Theorem 1.3: exact Lebesgue integral evaluation of the violating-pair density"
+      lean: "OeisA307110.integral_badPhaseSlice_eq_badPairDensity"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Evaluates the interval integral of badPhaseSlice on (-1/2, 1/2) to badPairDensity."
+    - source: "Theorem 1.3: tight six-digit rational enclosures for mu(B) and 4 * mu(B)"
+      lean: "OeisA307110.badPairDensity_bounds"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves 0.009558 < badPairDensity < 0.009559 and 0.038233 < 4 * badPairDensity < 0.038236."
+    - source: "Theorem 1.4: finite nibbled Pell-diamond Hall obstruction"
+      lean: "OeisA307110.nibbled_pell_diamond_finite_lower_bound"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Constructs finite A_k', B_k' with |A_k'| = |B_k'| + 1 and clearance^2 > S_2^2 - 1/(2 p_k)."
+    - source: "Theorem 1.1(2): universal sharp lower bound for every injection and translation"
+      lean: "OeisA307110.universal_lower_bound_injective"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves every injection Z^2 -> Z^2 exceeds any r < sqrt(5) * sin(pi/8) for every t in R^2."
+    - source: "Theorem 1.1(2): dual universal sharp lower bound for every surjection and translation"
+      lean: "OeisA307110.universal_lower_bound_surjective"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves every surjection Z^2 -> Z^2 exceeds any r < sqrt(5) * sin(pi/8) for every t in R^2."
+    - source: "Theorem 1.1: universal attainment of sqrt(5) * sin(pi/8) for every translation t"
+      lean: "OeisA307110.universal_attainment_all_translations"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Constructs a bijection keeping all displacements <= sqrt(5) * sin(pi/8) for every t in R^2."
+    - source: "Theorem 1.1: IsLeast and sInf characterization of matchingThresholds"
+      lean: "OeisA307110.isLeast_matchingThresholds_rotQuarterPiGrid"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves IsLeast (matchingThresholds rotQuarterPiGrid t) minimaxBound and sInf equality."
+    - source: "Theorem 1.1: combined three-part minimax resolution of OEIS A307110, A307731, and A386241"
+      lean: "OeisA307110.oeis_a307110"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Combines all-translation attainment, t = 0 origin-fixing strict bound, and lower bound."
+    - source: "Theorem 1.5: rational (3/5, 4/5) Pythagorean translation-sensitivity dichotomy"
+      lean: "OeisA307110.pythagoreanGrid_translation_sensitivity"
+      module: "OeisA307110"
+      status: "exact"
+      note: "Proves min T = sqrt(5)/5 at t = (0, 0) and min T = sqrt(2)/2 at t = (1/2, 1/2)."

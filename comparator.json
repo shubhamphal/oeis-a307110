@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA307110.stripBound_and_minimaxBound_algebraic",
+    "OeisA307110.symGrid_isometry_rotQuarterPiGrid",
+    "OeisA307110.stripBijection_leftInverse_and_bijective",
+    "OeisA307110.stripBijection_strict_upper_and_sharp",
+    "OeisA307110.violating_pair_linf_separation",
+    "OeisA307110.repairedBijection_bijective_and_symmetries",
+    "OeisA307110.repairedBijection_strict_upper_bound",
+    "OeisA307110.stdRepairedBijection_strict_upper_bound",
+    "OeisA307110.repairedBijection_sharp_supremum",
+    "OeisA307110.first_violation_at_norm_sq_forty",
+    "OeisA307110.integral_badPhaseSlice_eq_badPairDensity",
+    "OeisA307110.badPairDensity_bounds",
+    "OeisA307110.nibbled_pell_diamond_finite_lower_bound",
+    "OeisA307110.universal_lower_bound_injective",
+    "OeisA307110.universal_lower_bound_surjective",
+    "OeisA307110.universal_attainment_all_translations",
+    "OeisA307110.isLeast_matchingThresholds_rotQuarterPiGrid",
+    "OeisA307110.oeis_a307110",
+    "OeisA307110.pythagoreanGrid_translation_sensitivity"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
